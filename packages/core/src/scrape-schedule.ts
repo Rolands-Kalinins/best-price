@@ -13,7 +13,6 @@ export function nextScrapeAt(now: Date): Date {
 // Дни недели cron в UTC: ночь с вс на пн по Риге = «0».
 const SHOP_CRONS: Record<string, string[]> = {
   rimi: ["27 22 * * 0,2,3,6"],
-  apotheka: ["37 22 * * 0", "37 22 * * 2,4"],
   euroaptieka: ["37 22 * * 0", "37 22 * * 2,4"],
   lidl: ["47 22 * * 0"],
 };

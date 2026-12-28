@@ -18,9 +18,13 @@ for (let from = 0; ; from += 1000) {
   if (data.length < 1000) break;
 }
 
+const { data: disabled, error: sourcesError } = await sb.from("sources").select("id").eq("enabled", false);
+if (sourcesError) throw new Error(sourcesError.message);
+
 const brands = new Set(rows.map((r) => normalizeBrand(r.brand ?? "")).filter(Boolean));
 const groups = groupProducts(
   rows.map((r) => ({ id: r.id, sourceId: r.source_id, ean: r.ean, key: pharmacyMatchKey(r.title, r.brand, brands), price: r.price, inStock: r.in_stock })),
+  new Set(disabled.map((s) => s.id)),
 );
 const want = (r: Row) => groups.get(r.id) ?? { groupId: null, rep: true };
 const changed = rows.filter((r) => want(r).groupId !== r.group_id || want(r).rep !== r.group_rep);
