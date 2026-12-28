@@ -54,3 +54,10 @@ test("groupProducts: rep — самый дешёвый из тех, что в н
   const b = groupProducts([item(7, 1, 5, { ean: "e", inStock: false }), item(8, 2, 3, { ean: "e", inStock: false })]);
   assert.deepEqual([7, 8].map((id) => b.get(id)?.rep), [false, true]);
 });
+
+test("groupProducts: выключенный магазин не участвует в группах и не становится rep", () => {
+  const g = groupProducts([item(1, 1, 1, { ean: "e" }), item(2, 2, 7, { ean: "e" }), item(3, 3, 8, { ean: "e" }), item(4, 1, 1, { key: "k" }), item(5, 2, 2, { key: "k" })], new Set([1]));
+  assert.equal(g.has(1), false);
+  assert.deepEqual([g.get(2), g.get(3)], [{ groupId: 2, rep: true }, { groupId: 2, rep: false }]);
+  assert.equal(g.has(4) || g.has(5), false); // осталась одна аптека
+});

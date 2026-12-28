@@ -21,7 +21,9 @@ export type GroupItem = { id: number; sourceId: number; ean: string | null; key:
  * две аптеки. rep — один товар на группу, самый дешёвый из тех, что в наличии (ничья: меньший id; никого в наличии: самый дешёвый из всех): страница показывает
  * только его, остальные видны внутри его карточки. Товаров вне групп в результате нет (у них group_id пуст, rep = true).
  */
-export function groupProducts(items: GroupItem[]): Map<number, { groupId: number; rep: boolean }> {
+export function groupProducts(all: GroupItem[], off: Set<number> = new Set()): Map<number, { groupId: number; rep: boolean }> {
+  // Выключенный магазин (sources.enabled = false) не участвует: иначе его устаревший товар остался бы rep и спрятал группу из ленты.
+  const items = all.filter((it) => !off.has(it.sourceId));
   const parent = items.map((_, i) => i);
   const find = (i: number): number => (parent[i] === i ? i : (parent[i] = find(parent[i])));
   const seen = new Map<string, number>();

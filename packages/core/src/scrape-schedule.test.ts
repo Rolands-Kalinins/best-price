@@ -30,7 +30,7 @@ test("nextRunAt: у каждого магазина своё расписани�
   assert.equal(nextRunAt("lidl", mon).toISOString(), "2026-11-22T22:47:00.000Z"); // раз в неделю, ночью на понедельник
   assert.equal(nextRunAt("lidl", new Date("2026-11-22T22:47:00Z")).toISOString(), "2026-11-29T22:47:00.000Z");
   assert.equal(nextRunAt("rimi", new Date("2026-11-13T10:00:00Z")).toISOString(), "2026-11-14T22:27:00.000Z"); // пт → сб
-  assert.equal(nextRunAt("apotheka", mon).toISOString(), "2026-11-17T22:37:00.000Z"); // вт
+  assert.equal(nextRunAt("euroaptieka", mon).toISOString(), "2026-11-17T22:37:00.000Z"); // вт
   assert.equal(nextRunAt("euroaptieka", new Date("2026-11-19T23:00:00Z")).toISOString(), "2026-11-22T22:37:00.000Z"); // после чт → вс
   assert.equal(nextRunAt("неизвестный", mon).toISOString(), "2026-11-16T22:17:00.000Z"); // по умолчанию каждую ночь
 });
@@ -38,6 +38,11 @@ test("nextRunAt: у каждого магазина своё расписани�
 test("staleAfterHours: самая длинная пауза расписания плюс сутки", () => {
   assert.equal(staleAfterHours("maxima"), 48);
   assert.equal(staleAfterHours("rimi"), 96); // вс, вт, ср, сб: пауза до 3 суток
-  assert.equal(staleAfterHours("apotheka"), 96); // вс, вт, чт: пауза до 3 суток
+  assert.equal(staleAfterHours("euroaptieka"), 96); // вс, вт, чт: пауза до 3 суток
   assert.equal(staleAfterHours("lidl"), 192); // раз в неделю
+});
+
+test("Apotheka снята (блокирует GitHub): job только ручной, не в расписании и не в «all»", () => {
+  const yml = readFileSync(new URL("../../../.github/workflows/scrape.yml", import.meta.url), "utf8");
+  assert.match(yml, /\n {2}apotheka:\r?\n {4}if: inputs\.source == 'apotheka'\r?\n/);
 });

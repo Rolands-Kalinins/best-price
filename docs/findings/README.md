@@ -30,3 +30,4 @@
 | 2026-11-14 | [meness-taxon-format](2026-11-14-meness-taxon-format.md) | Mēness: сайт убрал `slug` из `productTaxons`, `category()` падала на каждом товаре («не разобрано N из N»); категория теперь из `mainTaxon`. |
 | 2026-11-20 | [cheaper-count-limit](2026-11-20-cheaper-count-limit.md) | «Где дешевле»: `.limit(200)` по `id` до отсева и сортировки показывал 199 из 557 сравниваемых товаров; потолок 1000 |
 | 2026-11-15 | [conflict-markers-pushed](2026-11-15-conflict-markers-pushed.md) | Маркеры конфликта слияния попали в коммит и push ветки PR: скрипт не нашёл блок (CRLF), команды шли через `;` |
+| 2026-12-28 | [disabled-source-group-rep](2026-12-28-disabled-source-group-rep.md) | Выключенный магазин оставался `group_rep` в группах аптек: после устаревания его товара группа пропала бы из ленты |

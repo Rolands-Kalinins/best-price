@@ -9,9 +9,7 @@ on:
     # Каждому магазину своя частота (данные меняются с разной скоростью), поэтому несколько cron. Строка в `if:` у job'ов должна совпадать с cron дословно.
     # Rimi: акции стартуют в пн, ср, чт и вс (по Риге), поэтому ночью с вс, вт, ср и сб на пн, ср, чт и вс.
     - cron: "27 22 * * 0,2,3,6"
-    # Аптеки (Apotheka ≈57 мин, Euroaptieka ≈34 мин): сроков акций в данных нет, цены меняются редко, поэтому 3 раза в неделю (ночью на пн, ср, пт).
-    # Понедельник: всё, включая карточки рецептурных Apotheka (раз в неделю). Среда и пятница: Apotheka только по списку (APOTHEKA_CARDS=false).
-    # Окно свежести на сайте 8 суток (STALE_DAYS в core/pharmacy-view.ts): пауза между полными прогонами Apotheka 7 суток.
+    # Аптеки (Euroaptieka ≈34 мин): сроков акций в данных нет, цены меняются редко, поэтому 3 раза в неделю (ночью на пн, ср, пт).
     - cron: "37 22 * * 0"
     - cron: "37 22 * * 2,4"
     # Lidl: бумажный буклет действует неделю (пн–вс), следующий выкладывают с пятницы. Раз в неделю, ночью на понедельник: читаются все новые страницы.
@@ -191,9 +189,10 @@ jobs:
           retention-days: 7
 
   # Интернет-аптека Apotheka: ≈180 страниц списка (≈6 175 товаров, ответ ≈7 с) и ≈2 960 карточек товаров вне списков (рецептурные и не в наличии, ≈0,3 с), живой прогон ≈50 минут (2026-11-01).
-  # Блокировку адресов GitHub не проверяли до слияния. Если начнёт блокировать (403), магазин снимаем с сайта, а не обходим защиту (решение владельца).
+  # Снята 2026-12-28: сайт отдаёт 403 адресам GitHub. Магазин выключен (sources.enabled = false), защиту не обходим (решение владельца).
+  # Job только ручной: вернуть расписание можно, если Apotheka разрешит доступ.
   apotheka:
-    if: github.event.schedule == '37 22 * * 0' || github.event.schedule == '37 22 * * 2,4' || inputs.source == 'all' || inputs.source == 'apotheka'
+    if: inputs.source == 'apotheka'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -206,8 +205,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @bestprice/scraper-apotheka scrape
         env:
-          # Ручной запуск (schedule пуст) читает и карточки.
-          APOTHEKA_CARDS: ${{ github.event.schedule != '37 22 * * 2,4' }}
           NEXT_PUBLIC_SUPABASE_URL: https://wwccnhrzraqexagweocw.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
       - uses: actions/upload-artifact@v4
